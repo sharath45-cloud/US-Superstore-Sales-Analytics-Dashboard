@@ -5,16 +5,10 @@ An end-to-end **Power BI** data visualization project designed to analyze overal
 ---
 
 ## 🔗 Live Interactive Dashboard
-> 👉 **[Click Here to View Live Dashboard](https://app.powerbi.com/links/C1NyTKVkPs?ctid=56c1d497-700b-49cf-8f8d-3dd6b20d522f&pbi_source=linkShare)** *(Power BI Service link ఉంటే ఇక్కడ పెట్టాలి)*
+> 👉 **[Click Here to View Live Dashboard](https://app.powerbi.com/links/C1NyTKVkPs?ctid=56c1d497-700b-49cf-8f8d-3dd6b20d522f&pbi_source=linkShare)**
 
 ---
 
-## 🖼️ Dashboard Preview & Screenshots
-*(నీ డ్యాష్‌బోర్డ్ ఇమేజ్ లింక్‌లు లేదా GitHub లోని ఫోటోస్ లింక్ ఇక్కడ పెట్టుకోవచ్చు)*
-* **Executive Overview:** `![Page 1](YOUR_IMAGE_URL_HERE)`
-* **Category Analytics:** `![Page 2](YOUR_IMAGE_URL_HERE)`
-
----
 
 ## 📊 Business Problem
 The primary objective of this project is to evaluate business performance across the **3 Ps**:
