@@ -61,4 +61,4 @@ The primary objective of this project is to evaluate business performance across
 2. Alternatively, download the `.pbix` file from this repository and open it using **Power BI Desktop**.
 
 ---
-*Created with ❤️ by **Sharath** | B.Tech Computer Science & Engineering*
+*Created with  by **Sharath** | B.Tech Computer Science & Engineering*
