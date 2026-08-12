@@ -1,58 +1,200 @@
-# 🛍️ US Superstore Sales Analytics Dashboard
+# 🛒 Superstore Sales Data Analytics & ETL Pipeline
 
-An end-to-end **Power BI** data visualization project designed to analyze overall business performance, identify sales drops, and uncover growth opportunities for the US Superstore dataset.
-
----
-
-## 🔗 Live Interactive Dashboard
-> 👉 **[Click Here to View Live Dashboard](https://app.powerbi.com/links/C1NyTKVkPs?ctid=56c1d497-700b-49cf-8f8d-3dd6b20d522f&pbi_source=linkShare)**
+An end-to-end Data Engineering and SQL Analytics pipeline that processes multi-category retail transactions, computes high-impact business metrics, analyzes regional performance, and surfaces profitability/sales drivers.
 
 ---
 
+## 📌 Executive Summary
 
-## 📊 Business Problem
-The primary objective of this project is to evaluate business performance across the **3 Ps**:
-1. **Place (Geographical Area):** Identifying high and low-performing states/regions.
-2. **Product (Category/Sub-Category):** Understanding which product categories are driving revenue vs. underperforming.
-3. **Period (Time Trends):** Analyzing sales trends over years to detect growth patterns or drops.
+Modern retail organizations rely heavily on granular transactional analytics to balance inventory, optimize logistics, and target profitable customer segments. This project establishes an automated ETL pipeline that extracts raw Superstore transactional data, cleans and standardizes schema headers, loads data programmatically into a PostgreSQL database, and performs high-level relational SQL analytics to uncover trends across regions, states, product categories, ship modes, and customer segments.
 
 ---
 
-## 🎯 Key Features & Dashboard Pages
+## 🏗️ Architecture & Pipeline Workflow
 
-### Page 1: Executive Sales Overview & Regional Performance
-* **KPI Cards:** Total Sales, Orders, and Key Metrics at a glance.
-* **Geographical Map Visualization:** Spatial representation of sales across US States.
-* **Top 10 States Bar Chart:** Clear horizontal bar chart highlighting top-revenue generating states.
+[ Raw Superstore CSV Data ] -> [ Cleaning & Header Standardization (Pandas) ] -> [ PostgreSQL Ingestion (SQLAlchemy) ] -> [ Relational SQL Analytics & Insights ]
 
-### Page 2: Category & Product Performance
-* **Category Breakdown (Donut Chart):** Distribution of sales across Technology, Furniture, and Office Supplies.
-* **Sub-Category Sales:** Granular view of individual product items.
-
-### Page 3: Time Trend Analytics
-* **Yearly Sales Trend (Line Chart):** Visualizing sales trajectories over time (2015–2018).
-* **Interactive Date & Category Slicers:** Dynamic filtering capabilities for deep-dive analysis.
+1. Data Extraction: Ingest raw store sales data containing order records, customer demographics, product categories, and financial sales metrics.
+2. Data Preprocessing & Cleaning: Convert schema headers to unified lower_snake_case for relational database compatibility.
+3. Automated ETL Database Ingestion: Programmatically write cleaned transactional records to PostgreSQL (superstore_sales_data table) using SQLAlchemy.
+4. SQL Business Analytics: Execute targeted PostgreSQL queries to synthesize key metrics (Total Orders, Total Items Sold, Top/Bottom States, Region-wise Performance, and Category Breakdowns).
 
 ---
 
-## 🛠️ Tech Stack & Tools Used
-* **Business Intelligence Tool:** Power BI Desktop
-* **Data Transformation:** Power Query
-* **Data Modeling & Calculations:** DAX (Data Analysis Expressions)
-* **Dataset:** US Superstore Sales Data (.csv)
+## 📊 Data Dictionary
+
+| Column Name | Data Type | Description |
+| :--- | :--- | :--- |
+| row_id | Integer | Unique identifier for each record row |
+| order_id | Varchar | Unique order transaction ID |
+| order_date | Varchar / Date | Date when the order was placed |
+| ship_date | Varchar / Date | Date when the order was shipped |
+| ship_mode | Varchar | Shipping class (e.g., Standard Class, Second Class, Same Day) |
+| customer_id | Varchar | Unique customer identification code |
+| customer_name | Varchar | Name of the purchasing customer |
+| segment | Varchar | Customer market segment (Consumer, Corporate, Home Office) |
+| country | Varchar | Destination country |
+| city | Varchar | Destination city |
+| state | Varchar | Destination state |
+| postal_code | Float / Int | Postal zip code |
+| region | Varchar | Regional area (West, East, Central, South) |
+| product_id | Varchar | Unique product identifier code |
+| category | Varchar | Primary product category (Furniture, Office Supplies, Technology) |
+| sub_category | Varchar | Detailed product classification (e.g., Chairs, Phones, Binders) |
+| product_name | Varchar | Name and description of the item |
+| sales | Float | Monetary value generated per line item |
 
 ---
 
-## 💡 Key Business Insights
-* **Top Performing Region:** California and New York consistently lead in total sales revenue.
-* **Product Insights:** Technology generates the highest average sales, while Office Supplies drives overall order volume.
-* **Trend Analysis:** Clear upward sales trajectory from 2016 to 2018 following targeted strategic adjustments.
+## 🧹 Complete Python ETL Pipeline Script (etl_pipeline.py)
+
+import pandas as pd
+from sqlalchemy import create_engine
+
+# 1. Database Connection Parameters
+DB_USER = 'postgres'
+DB_PASSWORD = 'your_password'
+DB_HOST = 'localhost'
+DB_PORT = '5432'
+DB_NAME = 'superstore_db'
+
+# Create Database Engine
+engine = create_engine(f'postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}')
+
+# 2. Extract Data
+csv_file_path = 'Superstore_Cleaned.csv'
+df = pd.read_csv(csv_file_path)
+
+# 3. Clean & Standardize Headers (snake_case conversion)
+df.columns = df.columns.str.lower().str.replace(' ', '_').str.replace('-', '_')
+
+# 4. Ingest into PostgreSQL Database
+df.to_sql('superstore_sales_data', engine, if_exists='replace', index=False)
+
+print("Data Ingestion Completed Successfully into PostgreSQL!")
 
 ---
 
-## 🚀 How to View This Project
-1. Open the **[Live Interactive Dashboard](https://app.powerbi.com/links/C1NyTKVkPs?ctid=56c1d497-700b-49cf-8f8d-3dd6b20d522f&pbi_source=linkShare)** to explore directly in your browser.
-2. Alternatively, download the `.pbix` file from this repository and open it using **Power BI Desktop**.
+## 📈 All SQL Business Queries & Analytics (superstore_analysis.sql)
+
+-- 1. Overall Business Performance Metrics
+SELECT 
+    COUNT(DISTINCT order_id) AS total_orders,
+    COUNT(*) AS total_items_sold,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales,
+    ROUND(AVG(sales)::numeric, 2) AS avg_sales_per_item
+FROM superstore_sales_data;
+
+-- 2. Regional Sales & Order Breakdown
+SELECT 
+    region,
+    COUNT(DISTINCT order_id) AS total_orders,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY region
+ORDER BY total_sales DESC;
+
+-- 3. Top 5 Revenue-Generating States
+SELECT 
+    state,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY state
+ORDER BY total_sales DESC
+LIMIT 5;
+
+-- 4. Bottom 5 Lowest Performing States
+SELECT 
+    state,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY state
+ORDER BY total_sales ASC
+LIMIT 5;
+
+-- 5. Sales Performance by Category & Sub-Category
+SELECT 
+    category,
+    sub_category,
+    COUNT(*) AS items_sold,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY category, sub_category
+ORDER BY category, total_sales DESC;
+
+-- 6. Customer Segment Performance
+SELECT 
+    segment,
+    COUNT(DISTINCT customer_id) AS total_customers,
+    COUNT(DISTINCT order_id) AS total_orders,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY segment
+ORDER BY total_sales DESC;
+
+-- 7. Fulfillment Class Preference (Ship Mode)
+SELECT 
+    ship_mode,
+    COUNT(DISTINCT order_id) AS total_orders,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY ship_mode
+ORDER BY total_orders DESC;
+
+-- 8. Yearly Revenue Trend
+SELECT 
+    EXTRACT(YEAR FROM TO_DATE(order_date, 'dd-mm-yyyy')) AS sales_year,
+    COUNT(DISTINCT order_id) AS total_orders,
+    ROUND(SUM(sales)::numeric, 2) AS total_sales
+FROM superstore_sales_data
+GROUP BY sales_year
+ORDER BY sales_year ASC;
 
 ---
-*Created with  by **Sharath** | B.Tech Computer Science & Engineering*
+
+## 🔍 Major Business Insights
+
+| Metric / Dimension | Analytical Insight | Strategic Business Application |
+| :--- | :--- | :--- |
+| **Top Performing Region** | **West Region** leads in both total orders and total sales volume, closely followed by the **East Region**. | Prioritize regional fulfillment center expansions and stock availability in West/East hubs. |
+| **State Anchors** | **California** and **New York** generate the vast majority of total sales revenue. | Direct key marketing campaigns and strategic supply chain partnerships toward top state drivers. |
+| **Product Catalysts** | **Phones** (Technology) and **Chairs** (Furniture) generate the highest individual sub-category revenue. | Maintain high safety stock levels for top-selling product lines to prevent stockouts. |
+
+---
+
+## 📁 Project Structure
+
+├── Superstore_Cleaned.csv         # Processed raw transaction dataset
+├── superstore_pipeline.py         # Automated ETL & PostgreSQL database ingestion script
+├── Superstore_Analysis.ipynb      # EDA and Visualizations notebook
+├── superstore_analysis.sql        # Core SQL analytics queries
+└── README.md                       # Comprehensive project documentation
+
+---
+
+## 🚀 How to Run
+
+### Prerequisites
+- Python 3.10+
+- PostgreSQL Server & pgAdmin 4
+- Required Python Libraries: pandas, sqlalchemy, psycopg2, matplotlib
+
+### Execution Steps
+
+1. Clone the Repository:
+   git clone <your-repository-url>
+   cd superstore-analytics-pipeline
+
+2. Install Required Libraries:
+   pip install pandas sqlalchemy psycopg2 matplotlib
+
+3. Configure & Run Data Ingestion Pipeline:
+   python superstore_pipeline.py
+
+4. Execute Analytical SQL Queries:
+   Open superstore_analysis.sql in pgAdmin or psql client and run the queries against superstore_sales_data.
+
+---
+
+## 📄 License
+This project is open-source and released under the MIT License.
